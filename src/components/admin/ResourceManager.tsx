@@ -697,7 +697,8 @@ function ImageUpload({ id, value, disabled, onChange }: { id: string; value: str
       const path = `uploads/${crypto.randomUUID()}.${ext}`;
       const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
       if (error) throw error;
-      // Long-lived link so the image keeps showing on the public website.
+      // Persist this storage link with the record; app rebuilds do not recreate it or the uploaded file.
+      // The expiry is 20 years from upload, not from the latest app build.
       const { data, error: e2 } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60 * 24 * 365 * 20);
       if (e2) throw e2;
       onChange(data.signedUrl);
